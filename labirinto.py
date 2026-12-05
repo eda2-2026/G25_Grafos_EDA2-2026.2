@@ -1,0 +1,110 @@
+import pygame
+import networkx as nx
+import matplotlib.pyplot as plt
+
+
+pygame.init()
+LARGURA, ALTURA = 1000, 1000
+TAMANHO_BLOCO = 100  # 1000 / 10 colunas = 100px cada bloco
+tela = pygame.display.set_mode((LARGURA, ALTURA))
+pygame.display.set_caption("Caminho: Saída e Chegada")
+relogio = pygame.time.Clock()
+
+# mapa 10x10 (cada caractere vira um quadrado de 100x100)
+mapa = [
+    "##########",
+    "#S..#....#",
+    "###.#.##.#",
+    "#...#..#.#",
+    "#.####.#.#",
+    "#......#.#",
+    "#.######.#",
+    "#........#",
+    "#######.C#",
+    "##########",
+]
+
+# Listas para guardar os retângulos (Rect) de cada elemento
+paredes = []
+saida_rect = None
+chegada_rect = None
+jogador = None
+blocos_caminhos = [] #guarda os caminhos possíveis
+
+# incializa a matriz uma unica vez para criar os Rects
+for linha_idx, linha in enumerate(mapa):
+    for col_idx, celula in enumerate(linha):
+        x = col_idx * TAMANHO_BLOCO
+        y = linha_idx * TAMANHO_BLOCO
+        bloco = pygame.Rect(x, y, TAMANHO_BLOCO, TAMANHO_BLOCO)
+        bloco_tupla_coordenada = (x, y, TAMANHO_BLOCO, TAMANHO_BLOCO)
+
+        if celula == "#":
+            paredes.append(bloco)
+        elif celula == "S":
+            saida_rect = bloco
+            # jogador um pouco menor (60x60) centralizado na Saída
+            jogador = pygame.Rect(x + 20, y + 20, 60, 60)
+        elif celula == "C":
+            chegada_rect = bloco
+        elif celula in (".", "S", "C"):
+            blocos_caminhos.append(bloco_tupla_coordenada)    
+
+velocidade = 6
+venceu = False
+
+
+rodando = True
+while rodando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            rodando = False
+
+    if not venceu:
+        teclas = pygame.key.get_pressed()
+        
+        # Movimento horizontal e colisão com Paredes
+        dx = 0
+        if teclas[pygame.K_LEFT]:  dx = -velocidade
+        if teclas[pygame.K_RIGHT]: dx = velocidade
+        jogador.x += dx
+        for parede in paredes:
+            if jogador.colliderect(parede):
+                if dx > 0: jogador.right = parede.left
+                if dx < 0: jogador.left = parede.right
+
+        # Movimento vertical e colisão com Paredes
+        dy = 0
+        if teclas[pygame.K_UP]:   dy = -velocidade
+        if teclas[pygame.K_DOWN]: dy = velocidade
+        jogador.y += dy
+        for parede in paredes:
+            if jogador.colliderect(parede):
+                if dy > 0: jogador.bottom = parede.top
+                if dy < 0: jogador.top = parede.bottom
+        
+        
+        
+        
+        # Verifica se encostou na Chegada
+        if jogador.colliderect(chegada_rect):
+            venceu = True
+
+    # --- DESENHO ---
+    tela.fill((230, 230, 235))  # Cor do caminho livre (chão claro)
+
+    # 1. Desenha Saída (Verde) e Chegada (Dourado/Vermelho)
+    pygame.draw.rect(tela, (80, 200, 120), saida_rect)
+    pygame.draw.rect(tela, (240, 180, 40), chegada_rect)
+
+    # 2. Desenha todas as paredes (Cinza escuro)
+    for parede in paredes:
+        pygame.draw.rect(tela, (40, 44, 52), parede)
+
+    # 3. Desenha o Jogador (Azul)
+    pygame.draw.rect(tela, (65, 130, 230), jogador)
+
+    pygame.display.flip()
+    relogio.tick(60)
+
+pygame.quit()
