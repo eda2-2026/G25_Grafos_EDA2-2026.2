@@ -3,6 +3,24 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 
+def gerar_lista_adjacencias(lista):
+    dicionario_adj = {}
+    for i in lista:
+        sublista_adjancencias = []
+        for z in range(0,len(lista)):
+            vizinho_horizontal = abs(i[0] -  lista[z][0]) == 100 and i[1] ==  lista[z][1]
+            vizinho_vertical = abs(i[1] -  lista[z][1]) == 100 and i[0] ==  lista[z][0]
+            if(vizinho_horizontal or vizinho_vertical):
+                sublista_adjancencias.append(lista[z])
+        dicionario_adj.setdefault(i, sublista_adjancencias)
+    return dicionario_adj
+
+def quantidade_vizinhos(no,lista_nos):
+    lista_adj = gerar_lista_adjacencias(lista_nos)
+    if(no in lista_adj):
+        print(len(lista_adj[no]))
+
+
 pygame.init()
 LARGURA, ALTURA = 1000, 1000
 TAMANHO_BLOCO = 100  # 1000 / 10 colunas = 100px cada bloco
