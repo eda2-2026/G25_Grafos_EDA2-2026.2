@@ -2,6 +2,8 @@ import pygame
 import networkx as nx
 import matplotlib.pyplot as plt
 
+from busca import bfs_caminho_mais_curto
+
 
 def gerar_lista_adjacencias(lista):
     dicionario_adj = {}
@@ -63,13 +65,25 @@ for linha_idx, linha in enumerate(mapa):
             saida_rect = bloco
             # jogador um pouco menor (60x60) centralizado na Saída
             jogador = pygame.Rect(x + 20, y + 20, 60, 60)
+            blocos_caminhos.append(bloco_tupla_coordenada)
         elif celula == "C":
             chegada_rect = bloco
-        elif celula in (".", "S", "C"):
+            blocos_caminhos.append(bloco_tupla_coordenada)
+        elif celula == ".":
             blocos_caminhos.append(bloco_tupla_coordenada)    
 
 velocidade = 6
 venceu = False
+
+lista_adj = gerar_lista_adjacencias(blocos_caminhos)
+inicio = (saida_rect.x, saida_rect.y, TAMANHO_BLOCO, TAMANHO_BLOCO)
+fim = (chegada_rect.x, chegada_rect.y, TAMANHO_BLOCO, TAMANHO_BLOCO)
+caminho_curto = bfs_caminho_mais_curto(lista_adj, inicio, fim)
+
+COR_CAMINHO = (176, 86, 214)
+INTERVALO_PINTURA_MS = 220
+celulas_pintadas = 0
+instante_ultima_pintura = pygame.time.get_ticks()
 
 
 rodando = True
@@ -108,8 +122,16 @@ while rodando:
         if jogador.colliderect(chegada_rect):
             venceu = True
 
+    agora = pygame.time.get_ticks()
+    if celulas_pintadas < len(caminho_curto) and agora - instante_ultima_pintura >= INTERVALO_PINTURA_MS:
+        celulas_pintadas += 1
+        instante_ultima_pintura = agora
+
     # --- DESENHO ---
     tela.fill((230, 230, 235))  # Cor do caminho livre (chão claro)
+
+    for celula in caminho_curto[:celulas_pintadas]:
+        pygame.draw.rect(tela, COR_CAMINHO, celula)
 
     # 1. Desenha Saída (Verde) e Chegada (Dourado/Vermelho)
     pygame.draw.rect(tela, (80, 200, 120), saida_rect)
