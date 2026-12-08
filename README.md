@@ -13,7 +13,7 @@
 
 ## Vídeo de Apresentação
 
-*link*
+[Vídeo do código explicado e rodando](https://youtu.be/7vU7opDfm0g)
 
 ---
 
